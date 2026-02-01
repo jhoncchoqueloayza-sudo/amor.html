@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Favorita ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --rosa-fuerte: #ff4d6d;
+            --rosa-claro: #ffb7c5;
+            --oro: #ffb703;
+            --oscuro: #1a1a1a;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--oscuro);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: white;
+        }
+
+        #bg-canvas, #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        #fireworks-canvas { z-index: 20; display: none; pointer-events: none; }
+
+        .contenedor {
+            text-align: center;
+            z-index: 10;
+            width: 90%;
+        }
+
+        /* Estilo de la Caja */
+        .gift-container {
+            cursor: pointer;
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .caja-base {
+            width: 100%; height: 100%;
+            background: var(--rosa-fuerte);
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(255, 77, 109, 0.4);
+        }
+
+        .caja-base::after {
+            content: ''; position: absolute;
+            width: 30px; height: 100%;
+            background: var(--oro);
+            left: 50%; transform: translateX(-50%);
+        }
+
+        .tapa {
+            position: absolute;
+            width: 110%; height: 40px;
+            background: var(--rosa-fuerte);
+            top: -30px; left: -5%;
+            z-index: 2; border-radius: 5px;
+            transition: all 0.8s ease;
+        }
+
+        #carta {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 25px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideUp 1s forwards;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--rosa-claro); }
+
+        .btn {
+            padding: 10px 25px; border: none; border-radius: 25px;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+
+        .btn-si { background: var(--rosa-fuerte); color: white; }
+        .btn-no { background: #555; color: white; position: relative; }
+
+        /* Lluvia de Te Quiero */
+        .lluvia-texto {
+            position: fixed;
+            color: white;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 50;
+            animation: caer 3s linear forwards;
+        }
+
+        @keyframes caer {
+            0% { transform: translateY(-10vh) scale(0); opacity: 0; }
+            20% { opacity: 1; transform: translateY(10vh) scale(1.2); }
+            100% { transform: translateY(110vh) scale(1); opacity: 0; }
+        }
+
+        /* Pantalla de Transición */
+        #transicion {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* Mensaje Final */
+        #final {
+            display: none;
+            z-index: 150;
+            text-align: center;
+        }
+
+        .te-amo {
+            font-family: 'Dancing Script', cursive;
+            font-size: 5rem;
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff4d6d, 0 0 40px #ff4d6d;
+            animation: pulso 1.5s infinite;
+        }
+
+        @keyframes pulso {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(100px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="fireworks-canvas"></canvas>
+
+    <div id="transicion">
+        <h2 style="color: var(--rosa-claro);">Mira el cielo... ✨</h2>
+    </div>
+
+    <div class="contenedor" id="content-main">
+        <div id="gift-wrapper">
+            <h2 style="margin-bottom: 40px;">Toca el regalo para abrirlo...</h2>
+            <div class="gift-container" onclick="abrirTodo()">
+                <div class="tapa" id="tapa-regalo"></div>
+                <div class="caja-base"></div>
+            </div>
+        </div>
+
+        <div id="carta">
+            <h1>Para mi personita favorita</h1>
+            <p>¿Sabías que eres lo mejor que me ha pasado?</p>
+            <div id="pregunta">
+                <p>¿❤️ Quieres salir hoy ❤️😘?</p>
+                <div class="botones-amor">
+                    <button class="btn btn-si" onclick="faseFinal()">¡SÍ! ❤️</button>
+                    <button class="btn btn-no" id="btnNo" onmouseover="escapar()">No</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="final">
+            <h1 class="te-amo">¡TE AMO! 👩‍❤️‍💋‍👨</h1>
+        </div>
+    </div>
+
+    <div id="player" style="position: absolute; visibility: hidden; width: 0; height: 0;"></div>
+
+    <script>
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '1', width: '1', videoId: '0BuiTJMxEWA',
+                playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': '0BuiTJMxEWA' }
+            });
+        }
+
+        function abrirTodo() {
+            if (player && player.playVideo) player.playVideo();
+            document.getElementById('tapa-regalo').style.transform = "translateY(-300px) rotate(20deg)";
+            document.getElementById('tapa-regalo').style.opacity = "0";
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            setTimeout(() => {
+                document.getElementById('gift-wrapper').style.display = 'none';
+                document.getElementById('carta').style.display = 'block';
+            }, 800);
+        }
+
+        function faseFinal() {
+            // 1. Lluvia de mensajes
+            for(let i=0; i<30; i++) {
+                setTimeout(crearMensajeFlotante, i * 100);
+            }
+
+            // 2. Transición tras 3 segundos de lluvia
+            setTimeout(() => {
+                document.getElementById('carta').style.display = 'none';
+                document.getElementById('transicion').style.display = 'flex';
+                
+                // 3. Espera de 5 segundos
+                setTimeout(() => {
+                    document.getElementById('transicion').style.display = 'none';
+                    document.getElementById('final').style.display = 'block';
+                    document.getElementById('fireworks-canvas').style.display = 'block';
+                    iniciarFuegos();
+                }, 5000);
+            }, 3000);
+        }
+
+        function crearMensajeFlotante() {
+            const t = document.createElement('div');
+            t.className = 'lluvia-texto';
+            t.innerText = "te kiero 😘💋";
+            t.style.left = Math.random() * 90 + "vw";
+            t.style.fontSize = (Math.random() * 20 + 15) + "px";
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        function escapar() {
+            const btnNo = document.getElementById('btnNo');
+            btnNo.style.position = 'absolute';
+            btnNo.style.left = Math.random() * (window.innerWidth - 80) + 'px';
+            btnNo.style.top = Math.random() * (window.innerHeight - 40) + 'px';
+        }
+
+        // --- FUEGOS ARTIFICIALES ---
+        const fwCanvas = document.getElementById('fireworks-canvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        let particles = [];
+
+        function iniciarFuegos() {
+            fwCanvas.width = window.innerWidth;
+            fwCanvas.height = window.innerHeight;
+            setInterval(lanzarCorazon, 800);
+            animarFuegos();
+        }
+
+        function lanzarCorazon() {
+            const x = Math.random() * fwCanvas.width;
+            const y = Math.random() * (fwCanvas.height / 2);
+            for(let i=0; i<50; i++) {
+                particles.push(new Particula(x, y));
+            }
+        }
+
+        class Particula {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4 + 2;
+                // Forma de corazón simplificada
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.life = 100;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                this.vy += 0.05; this.life -= 1.5;
+            }
+            draw() {
+                fwCtx.fillStyle = `rgba(255, 0, 0, ${this.life/100})`;
+                fwCtx.beginPath();
+                fwCtx.arc(this.x, this.y, 3, 0, Math.PI*2);
+                fwCtx.fill();
+            }
+        }
+
+        function animarFuegos() {
+            fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+            particles = particles.filter(p => p.life > 0);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animarFuegos);
+        }
+
+        // Estrellas de fondo iniciales
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const stars = [];
+        for(let i=0; i<80; i++) stars.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, size:Math.random()*2, speed:Math.random()*0.5});
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            stars.forEach(s => {
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+                s.y += s.speed; if(s.y > canvas.height) s.y = 0;
+            });
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+    </script>
+</body>
+</html>
